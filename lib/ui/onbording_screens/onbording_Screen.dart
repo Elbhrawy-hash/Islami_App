@@ -1,108 +1,138 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:islami_app/ui/onbording_screens/intro_screens/intro_screen1.dart';
-import 'package:islami_app/ui/onbording_screens/intro_screens/intro_screen3.dart';
-import 'package:islami_app/ui/onbording_screens/intro_screens/intro_screen4.dart';
-import 'package:islami_app/ui/onbording_screens/intro_screens/intro_screen5.dart';
+import 'package:flutter/widgets.dart';
+import 'package:islami_app/models/onboarding_model.dart';
+import 'package:islami_app/ui/onbording_screens/widget/onboarding_content.dart';
+import 'package:islami_app/utils/app_color.dart';
+import 'package:dots_indicator/dots_indicator.dart';
 import 'package:islami_app/utils/app_route.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import 'package:islami_app/utils/sheard_prefrence.dart';
 
-import '../../utils/app_color.dart';
-import 'intro_screens/intro_screen2.dart';
-
-class OnbordingScreen extends StatefulWidget {
-  const OnbordingScreen({super.key});
+class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
 
   @override
-  State<OnbordingScreen> createState() => _OnbordingScreenState();
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnbordingScreenState extends State<OnbordingScreen> {
-  final PageController _controller = PageController();
-  bool onLast = false;
-  bool onFirst=false;
-
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  late final PageController _pageController;
+  int _currentPage=0;
+  @override
+  void initState() {
+  _pageController=PageController();
+    super.initState();
+  }
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
+
+
     return Scaffold(
-      body: Stack(
-        children: [
-          PageView(
-            controller: _controller, // ✅ ربط الـ controller
-            onPageChanged: (index) {
-              setState(() {
-                onLast = (index == 4);
-                onFirst=(index==0);
-              });
-            },
-            children: const [
-              IntroScreen1(),
-              IntroScreen2(),
-              IntroScreen3(),
-              IntroScreen4(),
-              IntroScreen5(),
-            ],
-          ),
-          // dot indicator + buttons
-          Container(
-            alignment: const Alignment(0, 0.90),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // back button بدل skip
-                onFirst?
-                Text(""):GestureDetector(
-                  child: const Text("back",style: TextStyle(
-                    color: AppColor.goldColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16
-                  ),),
-                  onTap: () {
-                    _controller.previousPage(
-                      duration: const Duration(milliseconds: 500),
-                      curve: Curves.easeIn,
-                    );
-                  },
-                ),
-                SmoothPageIndicator(
-                  controller: _controller,
-                  count: 5,
-                  effect: WormEffect(
-                    dotColor: Color(0xff707070),        // لون الدوتس العادية
-                    activeDotColor: Color(0xffFFD482), // لون الدوت النشطة
-                    dotHeight: 7,
-                    dotWidth: 7,
-                  ),
-                ),
-                onLast
-                    ? GestureDetector(
-                  child: const Text("done",style: TextStyle(
-                    color: AppColor.goldColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16
-                  ),),
-                  onTap: () {
-                    Navigator.of(context)
-                        .pushNamed(AppRoute.homeRouteName);
-                  },
-                )
-                    : GestureDetector(
-                  child: const Text("next",style: TextStyle(
-                    color: AppColor.goldColor,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16
-                  ),),
-                  onTap: () {
-                    _controller.nextPage(
-                      duration: const Duration(milliseconds: 500),
-                      curve: Curves.easeIn,
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: AppColor.blackColor,
+     body: SafeArea(
+       child: Padding(
+         padding: const EdgeInsets.symmetric(horizontal: 16),
+         child: Column(
+           spacing: 24,
+           children: [
+             Image.asset("assets/images/onbording_images/head.png"),
+             Expanded(
+
+               child: PageView.builder(
+                 onPageChanged: (value) {
+                   setState(() {
+                     _currentPage=value;
+                   });
+
+                 },
+                 controller: _pageController,
+                   itemBuilder: (context, index) =>
+                       OnboardingContent(onboarding:OnboardingModel.onboardingList[index] ),
+                 itemCount: OnboardingModel.onboardingList.length,
+               ),
+             ),
+             SafeArea(
+               top: false,
+               child: Row(
+                 mainAxisAlignment: .spaceBetween,
+                 children: [
+                   _currentPage!=0?
+                   TextButton(
+                       onPressed: (){
+                         _pageController.previousPage(
+                             duration: const Duration(milliseconds: 300)
+                             , curve: Curves.easeInOutSine);
+                       },
+                       child:
+                       Text(
+                       "Back",
+                         style: TextStyle(
+                             fontSize: 16,
+                             fontWeight: .bold,
+                             color: AppColor.goldColor
+                         ),
+                       ),
+                   ):Container()
+                   ,
+               DotsIndicator(
+             dotsCount:OnboardingModel.onboardingList.length ,
+             position: _currentPage.toDouble(),
+             decorator: DotsDecorator(
+               activeColor:AppColor.goldColor ,
+               size: const Size.square(9.0),
+               activeSize: const Size(18.0, 9.0),
+               activeShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.0)),
+             ),
+           ),
+       _currentPage!=OnboardingModel.onboardingList.length-1?
+                   TextButton(
+                     onPressed: (){
+                       _pageController.nextPage(duration: const Duration(milliseconds: 300),
+                           curve: Curves.easeInOutSine);
+                     },
+                     child:
+
+                     Text(
+                       "Next",
+                       style: TextStyle(
+                           fontSize: 16,
+                           fontWeight: .bold,
+                           color: AppColor.goldColor
+                       ),
+                     )
+                   ):
+       TextButton(
+           onPressed: ()async{
+            await SharedPrefs.setBool(SharedPreferenceKeys.onboardingSeen, true);
+             if(!mounted) return;
+               Navigator.of(context).pushReplacementNamed(AppRoute
+                   .homeRouteName);
+
+           },
+           child:
+
+           Text(
+             "Finish",
+             style: TextStyle(
+                 fontSize: 16,
+                 fontWeight: .bold,
+                 color: AppColor.goldColor
+             ),
+           )
+       )
+
+                 ],
+               ),
+             )
+           ],
+         ),
+       ),
+     ),
     );
   }
 }

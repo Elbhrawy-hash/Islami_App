@@ -10,8 +10,8 @@ class SureList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var width=MediaQuery.of(context).size.width;
-    var height=MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
     return Row(
       children: [
         Stack(
@@ -24,21 +24,27 @@ class SureList extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(width: width*0.04),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              QuranData.surahNamesEnglish[index],
-              style: AppStyels.bold20Withe,
-            ),
-            Text(
-              "${QuranData.surahVerses[index]} Verses",
-              style: AppStyels.bold14Withe,
-            ),
-          ],
+        SizedBox(width: width * 0.04),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                QuranData.surahNamesEnglish[index],
+                style: AppStyels.bold20Withe,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                "${QuranData.surahVerses[index]} Verses",
+                style: AppStyels.bold14Withe,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
-        const Spacer(),
+        SizedBox(width: width * 0.02),
         Text(
           QuranData.surahNamesArabic[index],
           style: AppStyels.bold20Withe,

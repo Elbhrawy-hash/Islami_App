@@ -87,7 +87,7 @@ class _HomeScrenState extends State<HomeScren> {
             body: Column(
               children: [
                 Image.asset("assets/images/onbording_images/header.png"),
-                Expanded(child: tabsList[selectedIndex]), // هنا بنعرض التبويب المناسب
+                Expanded(child: tabsList[selectedIndex]),
               ],
             ),
           ),

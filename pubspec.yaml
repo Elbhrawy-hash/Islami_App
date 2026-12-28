@@ -37,6 +37,10 @@ dependencies:
   flutter_native_splash: ^2.4.7
   smooth_page_indicator: ^2.0.1
   google_fonts: ^8.2.1
+  carousel_slider: ^5.1.2
+  shared_preferences: ^2.5.5
+  provider: ^6.1.5+1
+  dots_indicator: ^5.0.0
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +70,8 @@ flutter:
     - assets/images/onbording_images/
     - assets/images/onbording_images/mosque.png
     - assets/feiles/quran/
+    - assets/feiles/hadith/
+
 
   #   - images/a_dot_ham.jpeg
 
