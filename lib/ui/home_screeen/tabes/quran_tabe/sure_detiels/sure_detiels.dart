@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:islami_app/models/sures_data.dart';
+import 'package:islami_app/provider/most_recant_provider.dart';
 import 'package:islami_app/ui/home_screeen/tabes/quran_tabe/widget/sure_Contint.dart';
 import 'package:islami_app/utils/app_color.dart';
-
+import 'package:provider/provider.dart';
 
 enum SureViewMode { paragraph, list }
 
 class SureDetiels extends StatefulWidget {
-  const SureDetiels({super.key});
+  SureDetiels({super.key});
 
   @override
   State<SureDetiels> createState() => _SureDetielsState();
@@ -18,11 +19,14 @@ class _SureDetielsState extends State<SureDetiels> {
   String sureContint = "";
   List<String> verses = [];
   SureViewMode viewMode = SureViewMode.paragraph;
-  int? selectedIndex; // رقم الآية المختارة حاليًا (بيتغيّر شكلها لما تدوس عليها)
+  int? selectedIndex;
+
+  late MostRecantProvider mostRecantProvider; // نخليها هنا في الـ State
 
   @override
   Widget build(BuildContext context) {
     var index = ModalRoute.of(context)?.settings.arguments as int;
+    mostRecantProvider = Provider.of<MostRecantProvider>(context); // نخزنها هنا
 
     if (sureContint.isEmpty) {
       loadingSure(index);
@@ -89,7 +93,6 @@ class _SureDetielsState extends State<SureDetiels> {
                   : ListView.separated(
                 itemCount: verses.length,
                 itemBuilder: (context, i) {
-
                   return Material(
                     color: Colors.transparent,
                     child: SureContint(
@@ -98,7 +101,6 @@ class _SureDetielsState extends State<SureDetiels> {
                       isSelected: selectedIndex == i,
                       onTap: () {
                         setState(() {
-                          // لو دوست على نفس الآية تاني بتتشال منها التحديد
                           selectedIndex =
                           selectedIndex == i ? null : i;
                         });
@@ -117,7 +119,6 @@ class _SureDetielsState extends State<SureDetiels> {
     );
   }
 
-  // مفتاح تبديل شكل العرض بهوية التطبيق (بدون أي Navigator - نفس الصفحة بيتغير محتواها فقط)
   Widget _buildViewModeSwitcher() {
     return Container(
       padding: const EdgeInsets.all(3),
@@ -170,10 +171,8 @@ class _SureDetielsState extends State<SureDetiels> {
   void loadingSure(int index) async {
     String content =
     await rootBundle.loadString("assets/feiles/quran/${index + 1}.tex");
-    // الأسطر الخام من غير أرقام، لأن SureContint بيضيف رقم الآية بنفسه
     List<String> rawLines = content.split("\n");
 
-    // نص الفقرة المتصلة بيحتاج الأرقام هنا لأنه مش بيمر على SureContint
     String paragraph = "";
     for (int i = 0; i < rawLines.length; i++) {
       paragraph += "${rawLines[i]} [${i + 1}] ";
@@ -183,5 +182,11 @@ class _SureDetielsState extends State<SureDetiels> {
       verses = rawLines;
       sureContint = paragraph.trim();
     });
+  }
+
+  @override
+  void dispose() {
+    mostRecantProvider.ReadSureIndex();
+    super.dispose();
   }
 }
